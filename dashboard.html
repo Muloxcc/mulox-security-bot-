@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MULOX SECURITY BOT — Dashboard</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: Arial, sans-serif;
+    color: white;
+    background: url('background.jpg') no-repeat center center fixed;
+    background-size: cover;
+    min-height: 100vh;
+}
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.82);
+    z-index: 0;
+}
+
+.app {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 60px;
+    background: rgba(0,0,0,0.72);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    flex-shrink: 0;
+}
+
+.header-left { display: flex; align-items: center; gap: 12px; }
+.header-logo { font-size: 22px; }
+.header-title {
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    background: linear-gradient(90deg, #60a5fa, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.header-right { display: flex; align-items: center; gap: 14px; }
+
+.server-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 5px 14px 5px 8px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.server-pill-icon {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2c2f6b, #5865F2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    overflow: hidden;
+}
+
+.server-pill-icon img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+.user-avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #5865F2, #9b59b6);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: bold;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.user-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+.body { display: flex; flex: 1; }
+
+.sidebar {
+    width: 300px;
+    background: rgba(0,0,0,0.68);
+    border-right: 1px solid rgba(255,255,255,0.07);
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow-y: auto;
+    flex-shrink: 0;
+}
+
+.sidebar-section {
+    font-size: 10px;
+    font-weight: bold;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 14px 10px 6px;
+}
+
+.sidebar-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 11px 14px;
+    background: transparent;
+    border: none;
+    border-left: 3px solid transparent;
+    color: rgba(255,255,255,0.65);
+    cursor: pointer;
+    border-radius: 0 9px 9px 0;
+    font-size: 14px;
+    text-align: left;
+    transition: all 0.15s;
+}
+
+.sidebar-btn:hover { background: rgba(255,255,255,0.06); color: white; }
+.sidebar-btn.active { background: rgba(37,99,235,0.3); color: white; border-left-color: #3b82f6; }
+.sidebar-btn .icon { font-size: 17px; width: 22px; text-align: center; flex-shrink: 0; }
+
+.sidebar-footer {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+}
+
+.status-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    padding: 8px 12px;
+}
+
+.status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 6px #22c55e;
+    flex-shrink: 0;
+}
+
+.content {
+    flex: 1;
+    padding: 28px 32px;
+    overflow-y: auto;
+}
+
+.page { display: none; }
+.page.active { display: block; }
+
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+    cursor: pointer;
+    margin-bottom: 22px;
+    text-decoration: none;
+}
+.back-btn:hover { color: white; }
+
+.page-title { font-size: 22px; font-weight: bold; margin-bottom: 6px; }
+.page-subtitle { font-size: 13px; color: rgba(255,255,255,0.45); margin-bottom: 28px; }
+
+.card {
+    background: rgba(10,15,30,0.82);
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: 24px;
+    margin-bottom: 20px;
+    border-radius: 14px;
+}
+
+.card h3 {
+    font-size: 15px;
+    font-weight: bold;
+    margin-bottom: 18px;
+    color: #93c5fd;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: rgba(10,15,30,0.82);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+}
+
+.stat-card .stat-val {
+    font-size: 28px;
+    font-weight: bold;
+    background: linear-gradient(90deg, #60a5fa, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.stat-card .stat-label { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 4px; }
+
+label {
+    display: block;
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    margin-top: 16px;
+    margin-bottom: 6px;
+}
+
+select, input[type="text"], input[type="number"], textarea {
+    width: 100%;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    color: white;
+    font-size: 14px;
+    outline: none;
+    transition: border 0.2s;
+    -webkit-appearance: none;
+}
+
+select { cursor: pointer; }
+select:focus, input:focus, textarea:focus { border-color: rgba(59,130,246,0.6); }
+select option { background: #1e293b; color: white; }
+
+.row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.toggle-row:last-of-type { border-bottom: none; }
+
+.toggle-info h4 { font-size: 14px; font-weight: bold; margin-bottom: 2px; }
+.toggle-info p { font-size: 12px; color: rgba(255,255,255,0.4); }
+
+.toggle { position: relative; width: 48px; height: 26px; flex-shrink: 0; }
+.toggle input { display: none; }
+.toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.15);
+    border-radius: 13px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.toggle-slider::before {
+    content: '';
+    position: absolute;
+    width: 20px; height: 20px;
+    left: 3px; top: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.2s;
+}
+.toggle input:checked + .toggle-slider { background: #3b82f6; }
+.toggle input:checked + .toggle-slider::before { transform: translateX(22px); }
+
+.btn-save {
+    margin-top: 20px;
+    padding: 11px 24px;
+    background: #2563eb;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.btn-save:hover { background: #1d4ed8; }
+
+.btn-save.green { background: #16a34a; }
+.btn-save.green:hover { background: #15803d; }
+
+.table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.table th {
+    text-align: left;
+    padding: 10px 14px;
+    color: rgba(255,255,255,0.4);
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    font-weight: normal;
+}
+.table td { padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.table tr:last-child td { border-bottom: none; }
+
+.badge-open {
+    background: rgba(34,197,94,0.15);
+    border: 1px solid rgba(34,197,94,0.4);
+    color: #4ade80;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+}
+.badge-closed {
+    background: rgba(239,68,68,0.15);
+    border: 1px solid rgba(239,68,68,0.4);
+    color: #f87171;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+}
+
+.lb-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.lb-row:last-child { border-bottom: none; }
+.lb-rank { font-size: 16px; font-weight: bold; width: 28px; text-align: center; color: rgba(255,255,255,0.4); }
+.lb-rank.gold { color: #fbbf24; }
+.lb-rank.silver { color: #94a3b8; }
+.lb-rank.bronze { color: #c2855c; }
+.lb-avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2c2f6b, #5865F2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+}
+.lb-info { flex: 1; }
+.lb-info h4 { font-size: 14px; }
+.lb-info p { font-size: 11px; color: rgba(255,255,255,0.4); }
+.lb-xp { font-size: 13px; font-weight: bold; color: #60a5fa; }
+
+.progress-bar { height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; margin-top: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #8b5cf6); border-radius: 2px; }
+
+.save-toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: #16a34a;
+    color: white;
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: bold;
+    z-index: 999;
+    display: none;
+    animation: fadeIn 0.2s;
+}
+
+@keyframes fadeIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+.social-platform {
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 14px;
+    background: rgba(255,255,255,0.02);
+}
+
+.social-platform h4 {
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+</style>
+</head>
+<body>
+
+<div class="overlay"></div>
+
+<div class="app">
+
+<header>
+    <div class="header-left">
+        <span class="header-logo">🛡️</span>
+        <span class="header-title">MULOX SECURITY BOT</span>
+    </div>
+    <div class="header-right">
+        <div class="server-pill" onclick="location.href='/servers'" id="serverPill">
+            <div class="server-pill-icon" id="pillIcon">🛡️</div>
+            <span id="pillName">Loading...</span> ▾
+        </div>
+        <div class="user-avatar" id="userAvatar">M</div>
+    </div>
+</header>
+
+<div class="body">
+
+<nav class="sidebar">
+    <div class="sidebar-section">General</div>
+    <button class="sidebar-btn active" onclick="show('dashboard', this)"><span class="icon">📊</span> Dashboard</button>
+    <button class="sidebar-btn" onclick="show('settings', this)"><span class="icon">⚙️</span> Settings</button>
+
+    <div class="sidebar-section">Moderation</div>
+    <button class="sidebar-btn" onclick="show('antinuke', this)"><span class="icon">🛡️</span> Anti-Nuke</button>
+    <button class="sidebar-btn" onclick="show('automod', this)"><span class="icon">🤖</span> AutoMod</button>
+    <button class="sidebar-btn" onclick="show('anti-ghostping', this)"><span class="icon">👻</span> Anti-Ghostping</button>
+    <button class="sidebar-btn" onclick="show('logs', this)"><span class="icon">📋</span> Logs</button>
+    <button class="sidebar-btn" onclick="show('invite-log', this)"><span class="icon">🔗</span> Invite Log</button>
+
+    <div class="sidebar-section">Community</div>
+    <button class="sidebar-btn" onclick="show('welcome', this)"><span class="icon">👋</span> Welcome</button>
+    <button class="sidebar-btn" onclick="show('ticket', this)"><span class="icon">🎫</span> Ticket System</button>
+    <button class="sidebar-btn" onclick="show('birthday', this)"><span class="icon">🎂</span> Birthday</button>
+    <button class="sidebar-btn" onclick="show('level', this)"><span class="icon">⭐</span> Level System</button>
+    <button class="sidebar-btn" onclick="show('socials', this)"><span class="icon">📣</span> Socials</button>
+
+    <div class="sidebar-footer">
+        <div class="status-pill">
+            <div class="status-dot"></div>
+            Bot Online · 12ms ping
+        </div>
+    </div>
+</nav>
+
+<div class="content">
+    <a class="back-btn" href="/servers">← Back to servers</a>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="page active">
+        <div class="page-title">📊 Dashboard</div>
+        <div class="page-subtitle">Overview of your server protection</div>
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-val">1,204</div><div class="stat-label">Members</div></div>
+            <div class="stat-card"><div class="stat-val">47</div><div class="stat-label">Actions Today</div></div>
+            <div class="stat-card"><div class="stat-val">12</div><div class="stat-label">Open Tickets</div></div>
+            <div class="stat-card"><div class="stat-val">99.9%</div><div class="stat-label">Uptime</div></div>
+        </div>
+        <div class="card">
+            <h3>🔒 Protection Status</h3>
+            <div class="toggle-row"><div class="toggle-info"><h4>Anti-Nuke</h4><p>Prevents mass channel/role deletion</p></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+            <div class="toggle-row"><div class="toggle-info"><h4>AutoMod</h4><p>Filters bad words and spam</p></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+            <div class="toggle-row"><div class="toggle-info"><h4>Anti-Ghostping</h4><p>Detects deleted pings</p></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+            <div class="toggle-row"><div class="toggle-info"><h4>Level System</h4><p>XP and rank rewards</p></div><label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label></div>
+        </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="settings" class="page">
+        <div class="page-title">⚙️ Settings</div>
+        <div class="page-subtitle">General bot configuration</div>
+        <div class="card">
+            <h3>⚙️ General</h3>
+            <label>Bot Prefix</label>
+            <input type="text" id="set-prefix" placeholder="!">
+            <label>Bot Language</label>
+            <select id="set-lang">
+                <option value="en">English</option>
+                <option value="de">German</option>
+                <option value="fr">French</option>
+                <option value="es">Spanish</option>
+            </select>
+            <button class="btn-save" onclick="save('settings')">Save Settings</button>
+        </div>
+        <div class="card">
+            <h3>🔐 Permissions</h3>
+            <label>Trusted Admin Role</label>
+            <select id="set-admin-role" class="role-select"></select>
+            <label>Bot Manager Role</label>
+            <select id="set-mod-role" class="role-select"></select>
+            <button class="btn-save" onclick="save('settings')">Save Permissions</button>
+        </div>
+    </div>
+
+    <!-- ANTI-NUKE -->
+    <div id="antinuke" class="page">
+        <div class="page-title">🛡️ Anti-Nuke</div>
+        <div class="page-subtitle">Protect your server from mass destruction</div>
+        <div class="card">
+            <h3>🛡️ Limits</h3>
+            <div class="row">
+                <div><label>Max Channel Deletes</label><input type="number" id="an-max-channels" placeholder="3"></div>
+                <div><label>Max Role Deletes</label><input type="number" id="an-max-roles" placeholder="2"></div>
+            </div>
+            <div class="row">
+                <div><label>Max Bans (per minute)</label><input type="number" id="an-max-bans" placeholder="5"></div>
+                <div><label>Max Kicks (per minute)</label><input type="number" id="an-max-kicks" placeholder="5"></div>
+            </div>
+            <label>Action on Trigger</label>
+            <select id="an-action">
+                <option value="ban">Ban</option>
+                <option value="kick">Kick</option>
+                <option value="remove_admin">Remove Admin</option>
+                <option value="quarantine">Quarantine</option>
+            </select>
+            <label>Alert Channel</label>
+            <select id="an-alert-channel" class="channel-select"></select>
+            <button class="btn-save" onclick="save('antinuke')">Save Anti-Nuke</button>
+        </div>
+        <div class="card">
+            <h3>✅ Whitelist</h3>
+            <label>Whitelisted Role (not affected by Anti-Nuke)</label>
+            <select id="an-whitelist-role" class="role-select"></select>
+            <button class="btn-save" onclick="save('antinuke')">Save Whitelist</button>
+        </div>
+    </div>
+
+    <!-- AUTOMOD -->
+    <div id="automod" class="page">
+        <div class="page-title">🤖 AutoMod</div>
+        <div class="page-subtitle">Automated message moderation</div>
+        <div class="card">
+            <h3>🔧 Filters</h3>
+            <div class="toggle-row"><div class="toggle-info"><h4>Bad Word Filter</h4><p>Delete messages with banned words</p></div><label class="toggle"><input type="checkbox" id="am-badwords" checked><span class="toggle-slider"></span></label></div>
+            <div class="toggle-row"><div class="toggle-info"><h4>Spam Protection</h4><p>Limit repeated messages</p></div><label class="toggle"><input type="checkbox" id="am-spam" checked><span class="toggle-slider"></span></label></div>
+            <div class="toggle-row"><div class="toggle-info"><h4>Link Filter</h4><p>Block unauthorized links</p></div><label class="toggle"><input type="checkbox" id="am-links"><span class="toggle-slider"></span></label></div>
+            <div class="toggle-row"><div class="toggle-info"><h4>Caps Lock Filter</h4><p>Limit excessive caps</p></div><label class="toggle"><input type="checkbox" id="am-caps"><span class="toggle-slider"></span></label></div>
+            <label>Mod Log Channel</label>
+            <select id="am-log-channel" class="channel-select"></select>
+            <label>Punishment</label>
+            <select id="am-punishment">
+                <option value="delete">Delete Message</option>
+                <option value="warn">Warn</option>
+                <option value="mute_10">Mute (10 min)</option>
+                <option value="kick">Kick</option>
+            </select>
+            <button class="btn-save" onclick="save('automod')">Save AutoMod</button>
+        </div>
+        <div class="card">
+            <h3>📝 Banned Words</h3>
+            <label>Add Banned Word</label>
+            <div style="display:flex;gap:10px;margin-top:8px;">
+                <input type="text" id="am-new-word" placeholder="Enter word...">
+                <button class="btn-save" style="margin-top:0;white-space:nowrap;" onclick="addBannedWord()">+ Add</button>
+            </div>
+            <div id="banned-words-list" style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;"></div>
+        </div>
+    </div>
+
+    <!-- ANTI-GHOSTPING -->
+    <div id="anti-ghostping" class="page">
+        <div class="page-title">👻 Anti-Ghostping</div>
+        <div class="page-subtitle">Catch deleted mentions and pings</div>
+        <div class="card">
+            <h3>👻 Detection</h3>
+            <div class="toggle-row"><div class="toggle-info"><h4>Detect Ghost Pings</h4><p>Alert when a mention is deleted</p></div><label class="toggle"><input type="checkbox" id="agp-enabled" checked><span class="toggle-slider"></span></label></div>
+            <div class="toggle-row"><div class="toggle-info"><h4>Detect Ghost Role Pings</h4><p>Alert when a role mention is deleted</p></div><label class="toggle"><input type="checkbox" id="agp-roles" checked><span class="toggle-slider"></span></label></div>
+            <label>Alert Channel</label>
+            <select id="agp-channel" class="channel-select"></select>
+            <label>Alert Message</label>
+            <input type="text" id="agp-message" placeholder="{user} ghost pinged {target}!">
+            <button class="btn-save" onclick="save('anti-ghostping')">Save Settings</button>
+        </div>
+        <div class="card">
+            <h3>🚫 Punishment</h3>
+            <label>Action on Ghost Ping</label>
+            <select id="agp-action">
+                <option value="alert">Alert Only</option>
+                <option value="warn">Warn</option>
+                <option value="mute_5">Mute (5 min)</option>
+                <option value="kick">Kick</option>
+            </select>
+            <button class="btn-save" onclick="save('anti-ghostping')">Save Punishment</button>
+        </div>
+    </div>
+
+    <!-- LOGS -->
+    <div id="logs" class="page">
+        <div class="page-title">📋 Logs</div>
+        <div class="page-subtitle">Track server events in specific channels</div>
+        <div class="card">
+            <h3>📋 Log Channels</h3>
+            <label>Message Logs</label>
+            <select id="log-messages" class="channel-select"></select>
+            <label>Moderation Logs</label>
+            <select id="log-mod" class="channel-select"></select>
+            <label>Join / Leave Logs</label>
+            <select id="log-joinleave" class="channel-select"></select>
+            <label>Voice Activity Logs</label>
+            <select id="log-voice" class="channel-select"></select>
+            <label>Role & Permission Logs</label>
+            <select id="log-roles" class="channel-select"></select>
+            <button class="btn-save" onclick="save('logs')">Save Log Channels</button>
+        </div>
+        <div class="card">
+            <h3>🔧 Log Events</h3>
+            <div class="toggle-row"><div class="toggle-info"><h4>Message Delete</h4><p>Log deleted messages</p></div><label class="toggle"><input type="checkbox" id="log-ev-del" checked><span class="toggle-slider"></span></label></div>
+            <div class="toggle-row"><div class="toggle-info"><h4>Message Edit</h4><p>Log edited messages</p></div><label class="toggle"><input type="checkbox" id="log-ev-edit" checked><span class="toggle-slider"></span></label></div>
+            <div class="toggle-row"><div class="toggle-info"><h4>Member Join / Leave</h4><p>Log member activity</p></div><label class="toggle"><input type="checkbox" id="log-ev-join" checked><span class="toggle-slider"></span></label></div>
+            <div class="toggle-row"><div class="toggle-info"><h4>Role Changes</h4><p>Log role assignments</p></div><label class="toggle"><input type="checkbox" id="log-ev-roles"><span class="toggle-slider"></span></label></div>
+            <div class="toggle-row"><div class="toggle-info"><h4>Voice Join / Leave</h4><p>Log voice channel activity</p></div><label class="toggle"><input type="checkbox" id="log-ev-voice"><span class="toggle-slider"></span></label></div>
+            <button class="btn-save" onclick="save('logs')">Save Events</button>
+        </div>
+    </div>
+
+    <!-- INVITE LOG -->
+    <div id="invite-log" class="page">
+        <div class="page-title">🔗 Invite Log</div>
+        <div class="page-subtitle">Track who invited whom to your server</div>
+        <div class="card">
+            <h3>🔗 Invite Tracking</h3>
+            <div class="toggle-row"><div class="toggle-info"><h4>Enable Invite Tracking</h4><p>Track all invite links</p></div><label class="toggle"><input type="checkbox" id="il-enabled" checked><span class="toggle-slider"></span></label></div>
+            <label>Invite Log Channel</label>
+            <select id="il-channel" class="channel-select"></select>
+            <label>Log Message</label>
+            <input type="text" id="il-message" placeholder="{user} joined via invite from {inviter} (uses: {count})">
+            <button class="btn-save" onclick="save('invite-log')">Save Invite Log</button>
+        </div>
+        <div class="card">
+            <h3>📊 Top Inviters</h3>
+            <div class="lb-row"><div class="lb-rank gold">🥇</div><div class="lb-avatar">👑</div><div class="lb-info"><h4>mulox.cc</h4><p>142 invites</p></div></div>
+            <div class="lb-row"><div class="lb-rank silver">🥈</div><div class="lb-avatar">🌟</div><div class="lb-info"><h4>User#1234</h4><p>89 invites</p></div></div>
+            <div class="lb-row"><div class="lb-rank bronze">🥉</div><div class="lb-avatar">✨</div><div class="lb-info"><h4>User#5678</h4><p>56 invites</p></div></div>
+        </div>
+    </div>
+
+    <!-- WELCOME -->
+    <div id="welcome" class="page">
+        <div class="page-title">👋 Welcome</div>
+        <div class="page-subtitle">Greet new members automatically</div>
+        <div class="card">
+            <h3>👋 Welcome Message</h3>
+            <div class="toggle-row"><div class="toggle-info"><h4>Enable Welcome</h4><p>Send a message when someone joins</p></div><label class="toggle"><input type="checkbox" id="wl-enabled" checked><span class="toggle-slider"></span></label></div>
+            <label>Welcome Channel</label>
+            <select id="wl-channel" class="channel-select"></select>
+            <label>Welcome Message</label>
+            <textarea id="wl-message" rows="3" placeholder="Welcome {user} to {server}! You are member #{count} 🎉"></textarea>
+            <label>Auto-Assign Role on Join</label>
+            <select id="wl-role" class="role-select"></select>
+            <button class="btn-save" onclick="save('welcome')">Save Welcome</button>
+        </div>
+        <div class="card">
+            <h3>🚪 Goodbye Message</h3>
+            <div class="toggle-row"><div class="toggle-info"><h4>Enable Goodbye</h4><p>Send a message when someone leaves</p></div><label class="toggle"><input type="checkbox" id="bye-enabled"><span class="toggle-slider"></span></label></div>
+            <label>Goodbye Channel</label>
+            <select id="bye-channel" class="channel-select"></select>
+            <label>Goodbye Message</label>
+            <textarea id="bye-message" rows="2" placeholder="Goodbye {user}, we'll miss you!"></textarea>
+            <button class="btn-save" onclick="save('welcome')">Save Goodbye</button>
+        </div>
+    </div>
+
+    <!-- TICKET SYSTEM -->
+    <div id="ticket" class="page">
+        <div class="page-title">🎫 Ticket System</div>
+        <div class="page-subtitle">Support ticket management</div>
+        <div class="card">
+            <h3>🎫 Ticket Setup</h3>
+            <label>Ticket Panel Channel</label>
+            <select id="tk-panel-channel" class="channel-select"></select>
+            <label>Ticket Log Channel</label>
+            <select id="tk-log-channel" class="channel-select"></select>
+            <label>Support Role</label>
+            <select id="tk-support-role" class="role-select"></select>
+            <label>Welcome Message in Ticket</label>
+            <textarea id="tk-message" rows="3" placeholder="Hello {user}! Our support team will be with you shortly."></textarea>
+            <button class="btn-save" onclick="save('ticket')">Save & Apply</button>
+        </div>
+        <div class="card">
+            <h3>📂 Recent Tickets</h3>
+            <table class="table">
+                <thead><tr><th>Ticket</th><th>User</th><th>Status</th><th>Opened</th></tr></thead>
+                <tbody>
+                    <tr><td>#0042</td><td>User#1234</td><td><span class="badge-open">Open</span></td><td>2h ago</td></tr>
+                    <tr><td>#0041</td><td>User#5678</td><td><span class="badge-closed">Closed</span></td><td>5h ago</td></tr>
+                    <tr><td>#0040</td><td>User#9012</td><td><span class="badge-open">Open</span></td><td>1d ago</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- BIRTHDAY -->
+    <div id="birthday" class="page">
+        <div class="page-title">🎂 Birthday</div>
+        <div class="page-subtitle">Celebrate member birthdays automatically</div>
+        <div class="card">
+            <h3>🎂 Birthday Setup</h3>
+            <div class="toggle-row"><div class="toggle-info"><h4>Enable Birthday System</h4><p>Announce birthdays daily</p></div><label class="toggle"><input type="checkbox" id="bd-enabled" checked><span class="toggle-slider"></span></label></div>
+            <label>Birthday Channel</label>
+            <select id="bd-channel" class="channel-select"></select>
+            <label>Birthday Message</label>
+            <textarea id="bd-message" rows="2" placeholder="🎂 Happy Birthday {user}! Wishing you an amazing day! 🎉"></textarea>
+            <label>Birthday Role (given on birthday)</label>
+            <select id="bd-role" class="role-select"></select>
+            <label>Announce Time (UTC hour, e.g. 8 = 08:00)</label>
+            <input type="number" id="bd-time" placeholder="8" min="0" max="23">
+            <button class="btn-save" onclick="save('birthday')">Save Birthday</button>
+        </div>
+        <div class="card">
+            <h3>📅 Upcoming Birthdays</h3>
+            <div class="lb-row"><div class="lb-avatar">🎂</div><div class="lb-info"><h4>User#1234</h4><p>April 2 · 2 days away</p></div></div>
+            <div class="lb-row"><div class="lb-avatar">🎂</div><div class="lb-info"><h4>User#5678</h4><p>April 10 · 10 days away</p></div></div>
+        </div>
+    </div>
+
+    <!-- LEVEL SYSTEM -->
+    <div id="level" class="page">
+        <div class="page-title">⭐ Level System</div>
+        <div class="page-subtitle">Reward active members with XP and roles</div>
+        <div class="card">
+            <h3>⭐ Level Settings</h3>
+            <div class="toggle-row"><div class="toggle-info"><h4>Enable Level System</h4><p>Give XP for messages</p></div><label class="toggle"><input type="checkbox" id="lv-enabled"><span class="toggle-slider"></span></label></div>
+            <label>Level-Up Channel</label>
+            <select id="lv-channel" class="channel-select"></select>
+            <label>Level-Up Message</label>
+            <input type="text" id="lv-message" placeholder="🎉 {user} reached Level {level}!">
+            <div class="row">
+                <div><label>XP per Message (min)</label><input type="number" id="lv-xp-min" placeholder="15"></div>
+                <div><label>XP per Message (max)</label><input type="number" id="lv-xp-max" placeholder="25"></div>
+            </div>
+            <label>XP Cooldown (seconds)</label>
+            <input type="number" id="lv-cooldown" placeholder="60">
+            <label>No-XP Channel (excluded)</label>
+            <select id="lv-noxp-channel" class="channel-select"></select>
+            <button class="btn-save" onclick="save('level')">Save Level System</button>
+        </div>
+        <div class="card">
+            <h3>🏆 Leaderboard</h3>
+            <div class="lb-row"><div class="lb-rank gold">1</div><div class="lb-avatar">👑</div><div class="lb-info"><h4>mulox.cc</h4><p>Level 42</p><div class="progress-bar"><div class="progress-fill" style="width:85%"></div></div></div><div class="lb-xp">84,200 XP</div></div>
+            <div class="lb-row"><div class="lb-rank silver">2</div><div class="lb-avatar">🌟</div><div class="lb-info"><h4>User#1234</h4><p>Level 38</p><div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div></div><div class="lb-xp">72,100 XP</div></div>
+            <div class="lb-row"><div class="lb-rank bronze">3</div><div class="lb-avatar">✨</div><div class="lb-info"><h4>User#5678</h4><p>Level 31</p><div class="progress-bar"><div class="progress-fill" style="width:40%"></div></div></div><div class="lb-xp">58,900 XP</div></div>
+        </div>
+    </div>
+
+    <!-- SOCIALS -->
+    <div id="socials" class="page">
+        <div class="page-title">📣 Socials</div>
+        <div class="page-subtitle">Auto-announce when you post on social media</div>
+
+        <div class="card">
+            <h3>▶️ YouTube</h3>
+            <div class="social-platform">
+                <div class="toggle-row" style="padding:0;border:none;margin-bottom:12px;"><div class="toggle-info"><h4>Enable YouTube Notifications</h4><p>Announce new videos automatically</p></div><label class="toggle"><input type="checkbox" id="soc-yt-on"><span class="toggle-slider"></span></label></div>
+                <label>YouTube Channel ID</label>
+                <input type="text" id="soc-yt-id" placeholder="UC...">
+                <label>Announce in Channel</label>
+                <select id="soc-yt-channel" class="channel-select"></select>
+                <label>Announcement Message</label>
+                <input type="text" id="soc-yt-msg" placeholder="🎥 {title} is out now! {url}">
+                <label>Ping Role (optional)</label>
+                <select id="soc-yt-role" class="role-select"></select>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>📸 Instagram</h3>
+            <div class="social-platform">
+                <div class="toggle-row" style="padding:0;border:none;margin-bottom:12px;"><div class="toggle-info"><h4>Enable Instagram Notifications</h4><p>Announce new posts</p></div><label class="toggle"><input type="checkbox" id="soc-ig-on"><span class="toggle-slider"></span></label></div>
+                <label>Instagram Username</label>
+                <input type="text" id="soc-ig-user" placeholder="@username">
+                <label>Announce in Channel</label>
+                <select id="soc-ig-channel" class="channel-select"></select>
+                <label>Announcement Message</label>
+                <input type="text" id="soc-ig-msg" placeholder="📸 New post by {user}! {url}">
+                <label>Ping Role (optional)</label>
+                <select id="soc-ig-role" class="role-select"></select>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>🎵 TikTok</h3>
+            <div class="social-platform">
+                <div class="toggle-row" style="padding:0;border:none;margin-bottom:12px;"><div class="toggle-info"><h4>Enable TikTok Notifications</h4><p>Announce new videos</p></div><label class="toggle"><input type="checkbox" id="soc-tt-on"><span class="toggle-slider"></span></label></div>
+                <label>TikTok Username</label>
+                <input type="text" id="soc-tt-user" placeholder="@username">
+                <label>Announce in Channel</label>
+                <select id="soc-tt-channel" class="channel-select"></select>
+                <label>Announcement Message</label>
+                <input type="text" id="soc-tt-msg" placeholder="🎵 New TikTok by {user}! {url}">
+                <label>Ping Role (optional)</label>
+                <select id="soc-tt-role" class="role-select"></select>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>🟣 Twitch</h3>
+            <div class="social-platform">
+                <div class="toggle-row" style="padding:0;border:none;margin-bottom:12px;"><div class="toggle-info"><h4>Enable Twitch Notifications</h4><p>Announce when you go live</p></div><label class="toggle"><input type="checkbox" id="soc-tw-on"><span class="toggle-slider"></span></label></div>
+                <label>Twitch Username</label>
+                <input type="text" id="soc-tw-user" placeholder="username">
+                <label>Announce in Channel</label>
+                <select id="soc-tw-channel" class="channel-select"></select>
+                <label>Go Live Message</label>
+                <input type="text" id="soc-tw-msg" placeholder="🔴 {user} is LIVE on Twitch! 👉 {url}">
+                <label>Ping Role (optional)</label>
+                <select id="soc-tw-role" class="role-select"></select>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>🐦 Twitter / X</h3>
+            <div class="social-platform">
+                <div class="toggle-row" style="padding:0;border:none;margin-bottom:12px;"><div class="toggle-info"><h4>Enable Twitter / X Notifications</h4><p>Announce new tweets</p></div><label class="toggle"><input type="checkbox" id="soc-xtwt-on"><span class="toggle-slider"></span></label></div>
+                <label>Twitter / X Handle</label>
+                <input type="text" id="soc-xtwt-user" placeholder="@handle">
+                <label>Announce in Channel</label>
+                <select id="soc-xtwt-channel" class="channel-select"></select>
+                <label>Announcement Message</label>
+                <input type="text" id="soc-xtwt-msg" placeholder="🐦 New tweet by {user}: {url}">
+                <label>Ping Role (optional)</label>
+                <select id="soc-xtwt-role" class="role-select"></select>
+            </div>
+        </div>
+
+        <button class="btn-save green" onclick="save('socials')">Save All Socials</button>
+    </div>
+
+</div>
+</div>
+</div>
+
+<div class="save-toast" id="toast">✅ Saved successfully!</div>
+
+<script>
+const params = new URLSearchParams(location.search);
+const guildId = params.get('guild');
+
+let textChannels = [];
+let roles = [];
+
+async function init() {
+    const [userRes, guildsRes] = await Promise.all([fetch('/api/user'), fetch('/api/guilds')]);
+    if (!userRes.ok) { location.href = '/'; return; }
+
+    const user = await userRes.json();
+    const guilds = await guildsRes.json();
+
+    const avatarEl = document.getElementById('userAvatar');
+    if (user.avatar) {
+        avatarEl.innerHTML = `<img src="https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png">`;
+    } else {
+        avatarEl.textContent = user.username[0].toUpperCase();
+    }
+
+    const guild = guilds.find(g => g.id === guildId) || guilds[0];
+    if (guild) {
+        const pillName = document.getElementById('pillName');
+        pillName.textContent = guild.name;
+        const pillIcon = document.getElementById('pillIcon');
+        if (guild.icon) {
+            pillIcon.innerHTML = `<img src="https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.png">`;
+        } else {
+            pillIcon.textContent = guild.name[0];
+        }
+    }
+
+    if (guildId) {
+        const [chanRes, roleRes] = await Promise.all([
+            fetch(`/api/guild/${guildId}/channels`),
+            fetch(`/api/guild/${guildId}/roles`)
+        ]);
+        const chanData = await chanRes.json();
+        roles = await roleRes.json();
+        textChannels = chanData.text || [];
+
+        populateSelects();
+        loadSettings();
+    }
+}
+
+function makeOption(val, label) {
+    const o = document.createElement('option');
+    o.value = val;
+    o.textContent = label;
+    return o;
+}
+
+function populateSelects() {
+    const none = () => makeOption('', '— None —');
+
+    document.querySelectorAll('.channel-select').forEach(sel => {
+        sel.innerHTML = '';
+        sel.appendChild(none());
+        textChannels.forEach(c => sel.appendChild(makeOption(c.id, '#' + c.name)));
+    });
+
+    document.querySelectorAll('.role-select').forEach(sel => {
+        sel.innerHTML = '';
+        sel.appendChild(none());
+        roles.forEach(r => sel.appendChild(makeOption(r.id, '@' + r.name)));
+    });
+}
+
+async function loadSettings() {
+    if (!guildId) return;
+    const res = await fetch(`/api/guild/${guildId}/settings`);
+    const s = await res.json();
+
+    const set = (id, val) => { if (val !== undefined && document.getElementById(id)) document.getElementById(id).value = val; };
+    const setChk = (id, val) => { if (val !== undefined && document.getElementById(id)) document.getElementById(id).checked = val; };
+
+    set('set-prefix', s.prefix);
+    set('set-lang', s.lang);
+    set('set-admin-role', s.adminRole);
+    set('set-mod-role', s.modRole);
+
+    set('an-max-channels', s.anMaxChannels);
+    set('an-max-roles', s.anMaxRoles);
+    set('an-max-bans', s.anMaxBans);
+    set('an-max-kicks', s.anMaxKicks);
+    set('an-action', s.anAction);
+    set('an-alert-channel', s.anAlertChannel);
+    set('an-whitelist-role', s.anWhitelistRole);
+
+    setChk('am-badwords', s.amBadwords);
+    setChk('am-spam', s.amSpam);
+    setChk('am-links', s.amLinks);
+    setChk('am-caps', s.amCaps);
+    set('am-log-channel', s.amLogChannel);
+    set('am-punishment', s.amPunishment);
+    if (s.bannedWords) renderBannedWords(s.bannedWords);
+
+    setChk('agp-enabled', s.agpEnabled);
+    setChk('agp-roles', s.agpRoles);
+    set('agp-channel', s.agpChannel);
+    set('agp-message', s.agpMessage);
+    set('agp-action', s.agpAction);
+
+    set('log-messages', s.logMessages);
+    set('log-mod', s.logMod);
+    set('log-joinleave', s.logJoinLeave);
+    set('log-voice', s.logVoice);
+    set('log-roles', s.logRoles);
+    setChk('log-ev-del', s.logEvDel);
+    setChk('log-ev-edit', s.logEvEdit);
+    setChk('log-ev-join', s.logEvJoin);
+    setChk('log-ev-roles', s.logEvRoles);
+    setChk('log-ev-voice', s.logEvVoice);
+
+    setChk('il-enabled', s.ilEnabled);
+    set('il-channel', s.ilChannel);
+    set('il-message', s.ilMessage);
+
+    setChk('wl-enabled', s.wlEnabled);
+    set('wl-channel', s.wlChannel);
+    set('wl-message', s.wlMessage);
+    set('wl-role', s.wlRole);
+    setChk('bye-enabled', s.byeEnabled);
+    set('bye-channel', s.byeChannel);
+    set('bye-message', s.byeMessage);
+
+    set('tk-panel-channel', s.tkPanelChannel);
+    set('tk-log-channel', s.tkLogChannel);
+    set('tk-support-role', s.tkSupportRole);
+    set('tk-message', s.tkMessage);
+
+    setChk('bd-enabled', s.bdEnabled);
+    set('bd-channel', s.bdChannel);
+    set('bd-message', s.bdMessage);
+    set('bd-role', s.bdRole);
+    set('bd-time', s.bdTime);
+
+    setChk('lv-enabled', s.lvEnabled);
+    set('lv-channel', s.lvChannel);
+    set('lv-message', s.lvMessage);
+    set('lv-xp-min', s.lvXpMin);
+    set('lv-xp-max', s.lvXpMax);
+    set('lv-cooldown', s.lvCooldown);
+    set('lv-noxp-channel', s.lvNoxpChannel);
+
+    setChk('soc-yt-on', s.socYtOn); set('soc-yt-id', s.socYtId); set('soc-yt-channel', s.socYtChannel); set('soc-yt-msg', s.socYtMsg); set('soc-yt-role', s.socYtRole);
+    setChk('soc-ig-on', s.socIgOn); set('soc-ig-user', s.socIgUser); set('soc-ig-channel', s.socIgChannel); set('soc-ig-msg', s.socIgMsg); set('soc-ig-role', s.socIgRole);
+    setChk('soc-tt-on', s.socTtOn); set('soc-tt-user', s.socTtUser); set('soc-tt-channel', s.socTtChannel); set('soc-tt-msg', s.socTtMsg); set('soc-tt-role', s.socTtRole);
+    setChk('soc-tw-on', s.socTwOn); set('soc-tw-user', s.socTwUser); set('soc-tw-channel', s.socTwChannel); set('soc-tw-msg', s.socTwMsg); set('soc-tw-role', s.socTwRole);
+    setChk('soc-xtwt-on', s.socXtwtOn); set('soc-xtwt-user', s.socXtwtUser); set('soc-xtwt-channel', s.socXtwtChannel); set('soc-xtwt-msg', s.socXtwtMsg); set('soc-xtwt-role', s.socXtwtRole);
+}
+
+function val(id) { const el = document.getElementById(id); return el ? el.value : undefined; }
+function chk(id) { const el = document.getElementById(id); return el ? el.checked : undefined; }
+
+async function save(section) {
+    if (!guildId) return;
+    let data = {};
+
+    if (section === 'settings') {
+        data = { prefix: val('set-prefix'), lang: val('set-lang'), adminRole: val('set-admin-role'), modRole: val('set-mod-role') };
+    } else if (section === 'antinuke') {
+        data = { anMaxChannels: val('an-max-channels'), anMaxRoles: val('an-max-roles'), anMaxBans: val('an-max-bans'), anMaxKicks: val('an-max-kicks'), anAction: val('an-action'), anAlertChannel: val('an-alert-channel'), anWhitelistRole: val('an-whitelist-role') };
+    } else if (section === 'automod') {
+        data = { amBadwords: chk('am-badwords'), amSpam: chk('am-spam'), amLinks: chk('am-links'), amCaps: chk('am-caps'), amLogChannel: val('am-log-channel'), amPunishment: val('am-punishment') };
+    } else if (section === 'anti-ghostping') {
+        data = { agpEnabled: chk('agp-enabled'), agpRoles: chk('agp-roles'), agpChannel: val('agp-channel'), agpMessage: val('agp-message'), agpAction: val('agp-action') };
+    } else if (section === 'logs') {
+        data = { logMessages: val('log-messages'), logMod: val('log-mod'), logJoinLeave: val('log-joinleave'), logVoice: val('log-voice'), logRoles: val('log-roles'), logEvDel: chk('log-ev-del'), logEvEdit: chk('log-ev-edit'), logEvJoin: chk('log-ev-join'), logEvRoles: chk('log-ev-roles'), logEvVoice: chk('log-ev-voice') };
+    } else if (section === 'invite-log') {
+        data = { ilEnabled: chk('il-enabled'), ilChannel: val('il-channel'), ilMessage: val('il-message') };
+    } else if (section === 'welcome') {
+        data = { wlEnabled: chk('wl-enabled'), wlChannel: val('wl-channel'), wlMessage: val('wl-message'), wlRole: val('wl-role'), byeEnabled: chk('bye-enabled'), byeChannel: val('bye-channel'), byeMessage: val('bye-message') };
+    } else if (section === 'ticket') {
+        data = { tkPanelChannel: val('tk-panel-channel'), tkLogChannel: val('tk-log-channel'), tkSupportRole: val('tk-support-role'), tkMessage: val('tk-message') };
+    } else if (section === 'birthday') {
+        data = { bdEnabled: chk('bd-enabled'), bdChannel: val('bd-channel'), bdMessage: val('bd-message'), bdRole: val('bd-role'), bdTime: val('bd-time') };
+    } else if (section === 'level') {
+        data = { lvEnabled: chk('lv-enabled'), lvChannel: val('lv-channel'), lvMessage: val('lv-message'), lvXpMin: val('lv-xp-min'), lvXpMax: val('lv-xp-max'), lvCooldown: val('lv-cooldown'), lvNoxpChannel: val('lv-noxp-channel') };
+    } else if (section === 'socials') {
+        data = {
+            socYtOn: chk('soc-yt-on'), socYtId: val('soc-yt-id'), socYtChannel: val('soc-yt-channel'), socYtMsg: val('soc-yt-msg'), socYtRole: val('soc-yt-role'),
+            socIgOn: chk('soc-ig-on'), socIgUser: val('soc-ig-user'), socIgChannel: val('soc-ig-channel'), socIgMsg: val('soc-ig-msg'), socIgRole: val('soc-ig-role'),
+            socTtOn: chk('soc-tt-on'), socTtUser: val('soc-tt-user'), socTtChannel: val('soc-tt-channel'), socTtMsg: val('soc-tt-msg'), socTtRole: val('soc-tt-role'),
+            socTwOn: chk('soc-tw-on'), socTwUser: val('soc-tw-user'), socTwChannel: val('soc-tw-channel'), socTwMsg: val('soc-tw-msg'), socTwRole: val('soc-tw-role'),
+            socXtwtOn: chk('soc-xtwt-on'), socXtwtUser: val('soc-xtwt-user'), socXtwtChannel: val('soc-xtwt-channel'), socXtwtMsg: val('soc-xtwt-msg'), socXtwtRole: val('soc-xtwt-role')
+        };
+    }
+
+    await fetch(`/api/guild/${guildId}/settings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    });
+
+    const toast = document.getElementById('toast');
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 2500);
+}
+
+let bannedWords = [];
+function addBannedWord() {
+    const input = document.getElementById('am-new-word');
+    const word = input.value.trim();
+    if (!word || bannedWords.includes(word)) return;
+    bannedWords.push(word);
+    input.value = '';
+    renderBannedWords(bannedWords);
+    fetch(`/api/guild/${guildId}/settings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bannedWords })
+    });
+}
+
+function renderBannedWords(words) {
+    bannedWords = words;
+    const container = document.getElementById('banned-words-list');
+    container.innerHTML = words.map(w =>
+        `<span style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);color:#f87171;padding:4px 10px;border-radius:6px;font-size:12px;cursor:pointer;" onclick="removeWord('${w}')">${w} ✕</span>`
+    ).join('');
+}
+
+function removeWord(word) {
+    bannedWords = bannedWords.filter(w => w !== word);
+    renderBannedWords(bannedWords);
+    fetch(`/api/guild/${guildId}/settings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bannedWords })
+    });
+}
+
+function show(id, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+}
+
+init();
+</script>
+
+</body>
+</html>
